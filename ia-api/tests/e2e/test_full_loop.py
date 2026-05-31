@@ -1,9 +1,9 @@
-"""
+﻿"""
 Sprint 2A — End-to-end test: full async cycle Java ↔ ia-api (mock mode).
 
 Preconditions:
   docker compose --env-file .env.local up --build -d
-  (all services healthy: ms-anemiguard, ms-patient, ia-api, postgres, redis, nginx)
+  (all services healthy: ms-anemiaguard, ms-patient, ia-api, postgres, redis, nginx)
 
 What this test does:
   1. Create a PROMOTOR user directly in the DB (bypasses auth bootstrap problem).
@@ -22,7 +22,7 @@ Skip conditions: NGINX_URL not reachable or DB_ADMIN_URL not set.
 
 Environment variables (all optional — defaults for local docker compose):
   NGINX_URL         http://localhost:9090
-  DB_ADMIN_URL      postgresql://postgres:postgres@localhost:5432/anemaguard
+  DB_ADMIN_URL      postgresql://postgres:postgres@localhost:5432/anemiaguard
   IA_INTERNAL_KEY   change-me-internal-key  (must match ia-api INTERNAL_KEY)
   E2E_TIMEOUT_S     60
 """
@@ -40,7 +40,7 @@ import pytest
 # ── Config ────────────────────────────────────────────────────────────────────
 
 NGINX_URL    = os.getenv("NGINX_URL",    "http://localhost:9090")
-DB_ADMIN_URL = os.getenv("DB_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/anemaguard")
+DB_ADMIN_URL = os.getenv("DB_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/anemiaguard")
 IA_KEY       = os.getenv("IA_INTERNAL_KEY", "change-me-internal-key")
 TIMEOUT_S    = int(os.getenv("E2E_TIMEOUT_S", "60"))
 

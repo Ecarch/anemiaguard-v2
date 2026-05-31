@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # Sprint 2A — End-to-end smoke test (shell version)
 # Usage: bash tests/e2e/test_full_loop.sh
 # Requires: curl, jq, docker compose stack running on localhost
@@ -29,12 +29,12 @@ ok "ia-api correctly blocked at Nginx"
 
 # ── 1. Login ──────────────────────────────────────────────────────────────────
 info "1. Logging in as ADMIN..."
-# Assumes an admin user exists: admin@anemaguard.local / Admin1234!
-# Create one first if needed: docker exec anemaguard-postgres psql -U postgres -d anemaguard \
+# Assumes an admin user exists: admin@anemiaguard.local / Admin1234!
+# Create one first if needed: docker exec anemiaguard-postgres psql -U postgres -d anemiaguard \
 #   -c "INSERT INTO auth.users(email, password_hash, full_name, is_active) VALUES ..."
 TOKEN=$(curl -sf -X POST "${NGINX}/api/v1/auth/login" \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@anemaguard.local","password":"Admin1234!"}' \
+  -d '{"email":"admin@anemiaguard.local","password":"Admin1234!"}' \
   | jq -r '.accessToken')
 [ -n "$TOKEN" ] || fail "Login failed — check admin user exists in DB"
 ok "JWT obtained"

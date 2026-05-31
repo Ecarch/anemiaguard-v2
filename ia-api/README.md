@@ -1,4 +1,4 @@
-# ia-api — AnemiaGuard IA Service
+﻿# ia-api — AnemiaGuard IA Service
 
 Microservicio Python de inferencia IA para detección de anemia por palidez conjuntival.
 
@@ -63,7 +63,7 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml \
 ```bash
 # Descargar la NTS N°134-MINSA/2017-DGIESP (PDF oficial MINSA)
 # Luego indexar:
-docker exec anemaguard-ia-api \
+docker exec anemiaguard-ia-api \
   python scripts/index_nts_cred.py --pdf /data/nts_cred_n134.pdf
 ```
 

@@ -1,4 +1,4 @@
-server:
+﻿server:
   http_listen_port: 9080
   grpc_listen_port: 0
 
@@ -16,9 +16,9 @@ scrape_configs:
         filters:
           - name: name
             values:
-              - ms-anemiguard
+              - ms-anemiaguard
               - ms-patient
-              - anemaguard-nginx
+              - anemiaguard-nginx
     relabel_configs:
       - source_labels: [__meta_docker_container_name]
         target_label: container

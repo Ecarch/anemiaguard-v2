@@ -1,9 +1,9 @@
-spring:
+﻿spring:
   application:
     name: ms-patient
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/anemaguard}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/anemiaguard}
     username: ${JAVA_DB_USER:postgres}
     password: ${JAVA_DB_PASS:postgres}
     hikari:
@@ -20,7 +20,7 @@ spring:
 
   flyway:
     enabled: true
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/anemaguard}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/anemiaguard}
     user: ${DB_ADMIN_USER:postgres}
     password: ${DB_ADMIN_PASS:postgres}
     schemas: clinical
@@ -74,6 +74,6 @@ management:
 
 logging:
   level:
-    com.anemaguard.patient: INFO
+    com.anemiaguard.patient: INFO
   pattern:
     console: "%d{HH:mm:ss} [%X{request_id}] %-5level %logger{36} - %msg%n"

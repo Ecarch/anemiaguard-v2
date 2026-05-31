@@ -1,4 +1,4 @@
-# AnemiaGuard v2
+﻿# AnemiaGuard v2
 
 Sistema de tamizaje de anemia infantil por palidez conjuntival — UPC 2026 / DESCO.
 
@@ -6,7 +6,7 @@ Sistema de tamizaje de anemia infantil por palidez conjuntival — UPC 2026 / DE
 
 | Servicio | Tecnología | Puerto |
 |---|---|---|
-| `ms-anemiguard` | Java 21 + Spring Boot 3.3 | 8080 |
+| `ms-anemiaguard` | Java 21 + Spring Boot 3.3 | 8080 |
 | `ms-patient` | Java 21 + Spring Boot 3.3 | 8081 |
 | `ia-api` | Python 3.11 + FastAPI | 8000 |
 | Nginx gateway | nginx:1.27-alpine | 9090 |
@@ -26,7 +26,7 @@ docker compose --env-file .env.local up --build -d
 
 # 3. Verificar servicios
 curl http://localhost:9090/health          # Nginx gateway
-curl http://localhost:8080/actuator/health # ms-anemiguard
+curl http://localhost:8080/actuator/health # ms-anemiaguard
 curl http://localhost:8081/actuator/health # ms-patient
 curl http://localhost:8000/ia/health       # ia-api (acceso directo, no vía Nginx)
 
@@ -48,8 +48,8 @@ Requiere NVIDIA GPU con ≥ 14 GB VRAM y NVIDIA Container Toolkit instalado.
 ## Estructura
 
 ```
-anemaguard-v2/
-├── ms-anemiguard/      # Auth, usuarios, roles, JWT
+anemiaguard-v2/
+├── ms-anemiaguard/      # Auth, usuarios, roles, JWT
 ├── ms-patient/         # Niños, visitas, resultados IA, derivaciones
 ├── ia-api/             # Análisis de palidez conjuntival (Python + Qwen2.5-VL)
 ├── infra/              # nginx, prometheus, loki, promtail

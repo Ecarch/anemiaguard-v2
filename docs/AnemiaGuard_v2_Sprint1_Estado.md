@@ -1,4 +1,4 @@
-# AnemiaGuard v2 — Estado del Sistema al Cierre de Sprint 1
+﻿# AnemiaGuard v2 — Estado del Sistema al Cierre de Sprint 1
 
 **Fecha de corte:** 2026-05-30  
 **Versión del sistema:** Sprint 1  
@@ -31,7 +31,7 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
 | Componente | Puerto externo | Puerto interno | Tecnología |
 |---|---|---|---|
 | Nginx (gateway) | 9090 | 80 | nginx:1.27-alpine |
-| ms-anemiguard | 8080 | 8080 | Spring Boot 3.x, Java 17 |
+| ms-anemiaguard | 8080 | 8080 | Spring Boot 3.x, Java 17 |
 | ms-patient | 8081 | 8081 | Spring Boot 3.x, Java 17 |
 | PostgreSQL | 5432 | 5432 | postgres:16-alpine |
 | Redis | 6379 | 6379 | redis:7-alpine |
@@ -52,8 +52,8 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
                           ┌────────────────────────▼─────────────────────────────────┐
                           │                   NGINX GATEWAY                          │
                           │               nginx:1.27-alpine / :80                   │
-                          │  /api/v1/auth/  → ms-anemiguard:8080                    │
-                          │  /api/v1/admin/ → ms-anemiguard:8080                    │
+                          │  /api/v1/auth/  → ms-anemiaguard:8080                    │
+                          │  /api/v1/admin/ → ms-anemiaguard:8080                    │
                           │  /api/v1/ninos/ → ms-patient:8081                       │
                           │  /api/v1/visitas/ → ms-patient:8081                     │
                           │  /ia/           → 404 (no expuesto)                     │
@@ -61,7 +61,7 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
                           └───────┬─────────────────────────┬────────────────────────┘
                                   │                         │
               ┌───────────────────▼──────────┐  ┌──────────▼───────────────────────┐
-              │      ms-anemiguard :8080      │  │       ms-patient :8081           │
+              │      ms-anemiaguard :8080      │  │       ms-patient :8081           │
               │   Auth & Gestión de Usuarios  │  │  Datos Clínicos + Integración IA │
               │                              │  │                                  │
               │  JWT access + refresh tokens │  │  Niños, Visitas, Imágenes        │
@@ -73,7 +73,7 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
                           └────────────┬────────────────────┘
                                        │
               ┌────────────────────────▼──────────────────────────────────────────┐
-              │                   PostgreSQL :5432 — DB: anemaguard               │
+              │                   PostgreSQL :5432 — DB: anemiaguard               │
               │  ┌──────────────┐  ┌──────────────────┐  ┌──────────────────────┐ │
               │  │ schema: auth │  │ schema: clinical │  │    schema: ia        │ │
               │  │  users       │  │  children        │  │  conjunctiva_images  │ │
@@ -119,7 +119,7 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
 
 ## 3. Funcionalidades implementadas
 
-### ms-anemiguard — Endpoints disponibles
+### ms-anemiaguard — Endpoints disponibles
 
 **Base URL (a través del gateway):** `http://localhost:9090`
 
@@ -135,7 +135,7 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
 | `DELETE` | `/api/v1/admin/users/{id}` | Si | ADMIN | Elimina un usuario. |
 | `POST` | `/api/v1/admin/users/{id}/roles` | Si | ADMIN | Asigna lista de roles a un usuario (reemplaza los roles existentes). |
 
-**Notas ms-anemiguard:**
+**Notas ms-anemiaguard:**
 - Los tokens JWT incluyen el `userId` como `subject` y la lista de `roles` como claim.
 - El logout es por lista negra en base de datos (no por invalidación de estado en Redis — decisión consciente de Sprint 1).
 - El `AuditInterceptor` registra en `auth.audit_logs` cada acción autenticada. La tabla es inmutable a nivel de base de datos (trigger `trg_audit_immutable`).
@@ -165,7 +165,7 @@ La arquitectura es de microservicios: dos servicios Java más un worker Python (
 ```
 PROMOTOR                    ms-patient                           PostgreSQL
    │                            │                                    │
-   │── POST /api/v1/auth/login ─►│ (ms-anemiguard devuelve JWT)       │
+   │── POST /api/v1/auth/login ─►│ (ms-anemiaguard devuelve JWT)       │
    │                            │                                    │
    │── POST /api/v1/ninos ──────►│                                    │
    │   {firstName, lastName,    │── INSERT clinical.children ────────►│
@@ -285,7 +285,7 @@ SUPERVISOR/ADMIN              ms-patient                        PostgreSQL
 
 ### Schema: auth
 
-Gestionado por **ms-anemiguard** (Flyway V001). Usuario de runtime: `java_app`.
+Gestionado por **ms-anemiaguard** (Flyway V001). Usuario de runtime: `java_app`.
 
 | Tabla | Descripción |
 |---|---|
@@ -357,7 +357,7 @@ La interfaz `IaService` en el paquete `application.port` define el contrato desd
 
 ### Rate Limiting (Bucket4j + Caffeine)
 
-`RateLimitingFilter` en ms-anemiguard aplica rate limiting solo al endpoint `/api/v1/auth/login`: máximo 5 intentos por IP cada 15 minutos. Implementado con Bucket4j (token bucket) y cache Caffeine por IP. Responde HTTP 429 con header `Retry-After`.
+`RateLimitingFilter` en ms-anemiaguard aplica rate limiting solo al endpoint `/api/v1/auth/login`: máximo 5 intentos por IP cada 15 minutos. Implementado con Bucket4j (token bucket) y cache Caffeine por IP. Responde HTTP 429 con header `Retry-After`.
 
 ### MDC Request ID
 
@@ -429,19 +429,19 @@ curl http://localhost:9090/health
 # Respuesta esperada: {"status":"UP","service":"nginx-gateway"}
 
 # 7. Healthcheck de los microservicios (directo, no a través del gateway)
-curl http://localhost:8080/actuator/health   # ms-anemiguard
+curl http://localhost:8080/actuator/health   # ms-anemiaguard
 curl http://localhost:8081/actuator/health   # ms-patient
 
 # 8. Crear usuario admin (manual — no hay seed en Sprint 1)
 #    Conectarse a PostgreSQL y ejecutar:
 #    INSERT INTO auth.users (email, password_hash, full_name, is_active)
-#    VALUES ('admin@anemaguard.local', '$2a$10$...', 'Administrador', true);
+#    VALUES ('admin@anemiaguard.local', '$2a$10$...', 'Administrador', true);
 #    -- password_hash generado con bcrypt strength 10
 
 # 9. Login de prueba
 curl -X POST http://localhost:9090/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@anemaguard.local","password":"admin123"}'
+  -d '{"email":"admin@anemiaguard.local","password":"admin123"}'
 # Respuesta: {"accessToken":"...", "refreshToken":"...", "tokenType":"Bearer", ...}
 ```
 
@@ -470,7 +470,7 @@ docker compose down -v     # detiene y elimina volúmenes (resetea base de datos
 
 ## 10. Estado del test suite
 
-### ms-anemiguard
+### ms-anemiaguard
 
 | Tipo | Clases de test | Descripción |
 |---|---|---|
@@ -480,7 +480,7 @@ docker compose down -v     # detiene y elimina volúmenes (resetea base de datos
 | ArchUnit | `PackageRulesTest` | Valida que infrastructure no llame directamente a domain sin pasar por application; que los controllers no accedan a repositories. |
 | Integration | `AuthControllerIT` | Test de integración completo con TestContainers (PostgreSQL real). Requiere Docker en el host. |
 
-**Total estimado ms-anemiguard: ~18 tests**
+**Total estimado ms-anemiaguard: ~18 tests**
 
 ### ms-patient
 
@@ -510,7 +510,7 @@ docker compose down -v     # detiene y elimina volúmenes (resetea base de datos
 
 - La cobertura de las clases de aplicación y dominio es alta (near 100%) para ms-patient.
 - **Pendiente:** `IaResultConsumerTest` con TestContainers Redis. `IaResultConsumer` e `IaRecordProcessor` requieren un Redis real para testear el ciclo XREADGROUP/XACK. Esto está fuera del Sprint 1 pero es el gap principal en cobertura de integración.
-- Los tests de ms-anemiguard corren en H2 en modo compatibilidad PostgreSQL para tests unitarios; `AuthControllerIT` usa TestContainers con PostgreSQL real.
+- Los tests de ms-anemiaguard corren en H2 en modo compatibilidad PostgreSQL para tests unitarios; `AuthControllerIT` usa TestContainers con PostgreSQL real.
 
 ---
 
@@ -518,10 +518,10 @@ docker compose down -v     # detiene y elimina volúmenes (resetea base de datos
 
 | Variable | Servicio | Descripción | Valor mínimo |
 |---|---|---|---|
-| `JWT_SECRET` | ms-anemiguard, ms-patient | Clave HMAC para firmar/verificar JWT | 32 caracteres (256 bits) |
+| `JWT_SECRET` | ms-anemiaguard, ms-patient | Clave HMAC para firmar/verificar JWT | 32 caracteres (256 bits) |
 | `DB_USER` / `DB_PASS` | Ambos (Flyway) | Usuario admin de PostgreSQL para migraciones | — |
 | `JAVA_DB_USER` / `JAVA_DB_PASS` | Ambos (runtime) | Usuario `java_app` creado por V001 | — |
-| `PYTHON_DB_PASS` | ms-anemiguard (V001) | Password del usuario `python_ia` creado por V001 | — |
+| `PYTHON_DB_PASS` | ms-anemiaguard (V001) | Password del usuario `python_ia` creado por V001 | — |
 | `REDIS_PASS` | ms-patient | Password de Redis | — |
 | `IA_INTERNAL_KEY` | ms-patient | Clave de autenticación interna Java → Python IA | — |
 | `GRAFANA_PASS` | Grafana | Password del admin de Grafana | — |

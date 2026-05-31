@@ -1,7 +1,7 @@
-# Sprint 1 — Diseño Técnico
+﻿# Sprint 1 — Diseño Técnico
 **Fecha:** 2026-05-27  
 **Proyecto:** AnemiaGuard v2  
-**Servicios:** ms-anemiguard + ms-patient  
+**Servicios:** ms-anemiaguard + ms-patient  
 **Referencia:** AnemiaGuard_v2_Patrones_y_Estructura_Java.md, AnemiaGuard_v2_Orquestacion.md
 
 ---
@@ -36,11 +36,11 @@ static final ArchRule domainEsPuro = noClasses()
 // jakarta.persistence sí permitido (JPA annotations en entidades)
 ```
 
-### 1.2 Estructura de packages — ms-anemiguard
+### 1.2 Estructura de packages — ms-anemiaguard
 
 **Antes (Sprint 0):**
 ```
-com.anemaguard/
+com.anemiaguard/
   domain/model/, domain/repository/, domain/service/
   api/controller/, api/dto/
   security/
@@ -49,7 +49,7 @@ com.anemaguard/
 
 **Después (Sprint 1):**
 ```
-com.anemaguard/
+com.anemiaguard/
   api/
     auth/  AuthController.java, dto/{LoginRequest, RefreshTokenRequest, AuthResponse, UserResponse}
     admin/ AdminUserController.java, dto/{CreateUserRequest, UpdateUserRequest}
@@ -74,7 +74,7 @@ com.anemaguard/
 
 **Antes (Sprint 0):**
 ```
-com.anemaguard.patient/
+com.anemiaguard.patient/
   domain/model/, domain/repository/, domain/service/
   api/controller/, api/dto/
   security/
@@ -84,7 +84,7 @@ com.anemaguard.patient/
 
 **Después (Sprint 1):**
 ```
-com.anemaguard.patient/
+com.anemiaguard.patient/
   api/
     child/  ChildController.java, dto/{EmpadronamientoRequest, ChildDTO, GuardianDTO}
     visit/  VisitController.java, BatchSyncController.java, dto/...
@@ -117,7 +117,7 @@ com.anemaguard.patient/
     messaging/ RedisStreamPublisher.java, IaResultConsumer.java
     config/    RedisConfig.java, FeignConfig.java, ResilienceConfig.java
   security/
-    JwtAuthenticationFilter.java (con MDC request_id — mismo patrón ms-anemiguard)
+    JwtAuthenticationFilter.java (con MDC request_id — mismo patrón ms-anemiaguard)
     SecurityConfig.java
     MdcRequestIdFilter.java   (NUEVO — extraído del filter de JWT)
   shared/
@@ -626,7 +626,7 @@ public class CrearDerivacionUseCase {
 </dependency>
 ```
 
-### ms-anemiguard `pom.xml`
+### ms-anemiaguard `pom.xml`
 
 ```xml
 <!-- ArchUnit -->
@@ -644,7 +644,7 @@ public class CrearDerivacionUseCase {
 
 | Versión | Servicio | Contenido |
 |---|---|---|
-| V001–V003 | ms-anemiguard / ms-patient | Ya aplicadas en Sprint 0 |
+| V001–V003 | ms-anemiaguard / ms-patient | Ya aplicadas en Sprint 0 |
 | V004 | ms-patient | `clinical.outbox_events` table + unpublished index |
 
 ---

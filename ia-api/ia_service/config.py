@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+﻿from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_name: str = "Qwen/Qwen2.5-VL-7B-Instruct"
 
     # Database (python_ia user)
-    db_url: str = "postgresql://python_ia:python_pass@postgres:5432/anemaguard"
+    db_url: str = "postgresql://python_ia:python_pass@postgres:5432/anemiaguard"
 
     # Redis
     redis_url: str = "redis://:redis_secret@redis:6379/0"
