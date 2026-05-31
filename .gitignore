@@ -1,0 +1,51 @@
+# ─── Java / Maven ────────────────────────────────────────────────────────────
+target/
+*.class
+*.jar
+!*-sources.jar
+.mvn/timing.properties
+.mvn/jvm.config
+
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.cache/
+
+# ─── ia-api runtime data (never commit) ─────────────────────────────────────
+ia-api/chroma_db/
+ia-api/uploads/
+ia-api/.env
+ia-api/.env.local
+
+# ─── Environment / secrets ───────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ─── IDE ──────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.iws
+
+# ─── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Docker volumes data ──────────────────────────────────────────────────────
+postgres_data/
+grafana_data/
+loki_data/

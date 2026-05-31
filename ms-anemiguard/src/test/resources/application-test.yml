@@ -1,0 +1,10 @@
+spring:
+  # TestContainers @ServiceConnection auto-configures datasource URL/user/password.
+  # Override Flyway to inherit those same credentials (no separate admin user in tests).
+  flyway:
+    url:
+    user:
+    password:
+    placeholders:
+      JAVA_DB_PASSWORD: test_java_password
+      PYTHON_DB_PASSWORD: test_python_password

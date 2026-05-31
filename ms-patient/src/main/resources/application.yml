@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: ms-patient
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/anemaguard}
+    username: ${JAVA_DB_USER:postgres}
+    password: ${JAVA_DB_PASS:postgres}
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: clinical
+
+  flyway:
+    enabled: true
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/anemaguard}
+    user: ${DB_ADMIN_USER:postgres}
+    password: ${DB_ADMIN_PASS:postgres}
+    schemas: clinical
+    default-schema: clinical
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    out-of-order: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:redis_secret}
+
+server:
+  port: ${SERVER_PORT:8081}
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production-must-be-at-least-256-bits-long-secret-key}
+
+ia:
+  service:
+    url: ${IA_SERVICE_URL:http://ia-api:8000}
+  internal-key: ${IA_INTERNAL_KEY:change-me-internal-key}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      iaService:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+
+scheduling:
+  outbox-delay-ms: 1000
+  ia-result-delay-ms: 1000
+
+storage:
+  local:
+    path: ${STORAGE_PATH:./uploads/conjuntiva}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.anemaguard.patient: INFO
+  pattern:
+    console: "%d{HH:mm:ss} [%X{request_id}] %-5level %logger{36} - %msg%n"

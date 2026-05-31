@@ -1,0 +1,10 @@
+package com.anemaguard.patient.domain.ia.event;
+
+import com.anemaguard.patient.domain.ia.RiskLevel;
+import com.anemaguard.patient.domain.shared.DomainEvent;
+
+import java.util.UUID;
+
+public record RiskClassifiedEvent(UUID visitId, UUID classificationId, RiskLevel riskLevel)
+        implements DomainEvent {
+}

@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: ms-anemiguard
+    static_configs:
+      - targets: ["ms-anemiguard:8080"]
+    metrics_path: /actuator/prometheus
+
+  - job_name: ms-patient
+    static_configs:
+      - targets: ["ms-patient:8081"]
+    metrics_path: /actuator/prometheus
+
+  - job_name: ms-gateway
+    static_configs:
+      - targets: ["ms-gateway:9090"]
+    metrics_path: /actuator/prometheus

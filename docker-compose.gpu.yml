@@ -1,0 +1,20 @@
+# ─── GPU override for ia-api ─────────────────────────────────────────────────
+# Usage (cuando hay GPU disponible):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build -d ia-api
+#
+# Requiere NVIDIA Container Toolkit instalado en el host.
+
+services:
+  ia-api:
+    build:
+      args:
+        GPU_SUPPORT: "true"
+    environment:
+      IA_ANALYZER_MODE: real
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

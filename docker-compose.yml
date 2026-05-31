@@ -1,0 +1,237 @@
+version: "3.9"
+
+# ─── AnemiaGuard v2 — Local Development Stack ────────────────────────────────
+# Start: docker compose --env-file .env.local up --build -d
+# Stop:  docker compose down -v
+#
+# Gateway: Nginx on :9090 (replaces Spring Cloud Gateway — see Orquestacion.md §4)
+# Logs:    Loki + Promtail → Grafana (http://localhost:3000)
+# Metrics: Prometheus (http://localhost:9091) → Grafana
+
+services:
+
+  # ─── Database ───────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: anemaguard-postgres
+    environment:
+      POSTGRES_DB: anemaguard
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: >
+      postgres
+        -c shared_buffers=256MB
+        -c max_connections=200
+        -c log_statement=none
+
+  # ─── Cache / Rate-limit store ────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: anemaguard-redis
+    command: >
+      redis-server
+        --requirepass ${REDIS_PASS:-redis_secret}
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ─── Auth & Users microservice ───────────────────────────────────────────────
+  ms-anemiguard:
+    build:
+      context: ./ms-anemiguard
+      dockerfile: Dockerfile
+    container_name: ms-anemiguard
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/anemaguard
+      DB_ADMIN_USER: ${DB_USER:-postgres}
+      DB_ADMIN_PASS: ${DB_PASS:-postgres}
+      JAVA_DB_USER: ${JAVA_DB_USER:-postgres}
+      JAVA_DB_PASS: ${JAVA_DB_PASS:-postgres}
+      PYTHON_DB_PASS: ${PYTHON_DB_PASS:-change_me_python_password}
+      JWT_SECRET: ${JWT_SECRET}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  # ─── Clinical data microservice ──────────────────────────────────────────────
+  ms-patient:
+    build:
+      context: ./ms-patient
+      dockerfile: Dockerfile
+    container_name: ms-patient
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/anemaguard
+      DB_ADMIN_USER: ${DB_USER:-postgres}
+      DB_ADMIN_PASS: ${DB_PASS:-postgres}
+      JAVA_DB_USER: ${JAVA_DB_USER:-postgres}
+      JAVA_DB_PASS: ${JAVA_DB_PASS:-postgres}
+      JWT_SECRET: ${JWT_SECRET}
+      IA_SERVICE_URL: http://ia-api:8000
+      IA_INTERNAL_KEY: ${IA_INTERNAL_KEY:-change-me-internal-key}
+      SERVER_PORT: 8081
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASS: ${REDIS_PASS:-redis_secret}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ms-anemiguard:
+        condition: service_healthy
+      ia-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8081/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  # ─── IA inference microservice ───────────────────────────────────────────────
+  ia-api:
+    build:
+      context: ./ia-api
+      dockerfile: Dockerfile
+    container_name: anemaguard-ia-api
+    environment:
+      INTERNAL_KEY: ${IA_INTERNAL_KEY:-change-me-internal-key}
+      DB_URL: postgresql://python_ia:${PYTHON_DB_PASS:-change_me_python_password}@postgres:5432/anemaguard
+      REDIS_URL: redis://:${REDIS_PASS:-redis_secret}@redis:6379/0
+      STORAGE_PATH: /app/uploads/conjuntiva
+      IA_ANALYZER_MODE: ${IA_ANALYZER_MODE:-mock}
+    volumes:
+      - uploads_data:/app/uploads/conjuntiva
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/ia/health')\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    networks:
+      - default
+
+  # ─── API Gateway (Nginx) ──────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: anemaguard-nginx
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "9090:80"
+    depends_on:
+      ms-anemiguard:
+        condition: service_healthy
+      ms-patient:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  # ─── Observability: metrics ──────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: anemaguard-prometheus
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9091:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+
+  # ─── Observability: logs ─────────────────────────────────────────────────────
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: anemaguard-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./infra/loki/local-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+
+  promtail:
+    image: grafana/promtail:3.0.0
+    container_name: anemaguard-promtail
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./infra/promtail/config.yml:/etc/promtail/config.yml:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+
+  # ─── Observability: dashboards ───────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: anemaguard-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASS:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+
+  # ─── Dev tools (only in dev profile) ─────────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: anemaguard-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@local.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASS:-admin}
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    profiles:
+      - dev
+
+volumes:
+  postgres_data:
+  grafana_data:
+  loki_data:
+  uploads_data:
+
+networks:
+  default:
+    name: anemaguard-net
