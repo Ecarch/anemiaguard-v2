@@ -1,6 +1,8 @@
 spring:
+  application:
+    name: ms-auth
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DB_NAME:auth_db}
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:anemiaguard}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
   jpa:
@@ -59,3 +61,6 @@ management:
   endpoint:
     health:
       show-details: never
+
+server:
+  port: ${SERVER_PORT:8082}
