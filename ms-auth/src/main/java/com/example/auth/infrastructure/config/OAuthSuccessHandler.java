@@ -35,7 +35,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-                                         Authentication authentication) throws IOException {
+                                         Authentication authentication) throws IOException, jakarta.servlet.ServletException {
         if (!(authentication instanceof OAuth2AuthenticationToken oauth2)) {
             super.onAuthenticationSuccess(request, response, authentication);
             return;

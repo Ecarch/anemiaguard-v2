@@ -29,7 +29,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(
     controllers = AuthController.class,
-    excludeAutoConfiguration = {SecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class}
+    excludeAutoConfiguration = {
+        SecurityAutoConfiguration.class,
+        SecurityFilterAutoConfiguration.class,
+        org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration.class,
+        org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration.class
+    }
 )
 class AuthControllerTest {
 
@@ -37,6 +42,7 @@ class AuthControllerTest {
     @Autowired ObjectMapper objectMapper;
     @MockBean ManageAuthUseCase authUseCase;
     @MockBean com.example.auth.application.port.output.ApiErrorRepositoryPort apiErrorRepository;
+    @MockBean com.example.auth.application.port.output.TokenPort tokenPort;
 
     private static final User PENDING_USER = new User(
             1L, "test@example.com", "carlos_dev", "carlos_dev", null,

@@ -27,7 +27,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(
     controllers = PersonController.class,
-    excludeAutoConfiguration = {SecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class}
+    excludeAutoConfiguration = {
+        SecurityAutoConfiguration.class,
+        SecurityFilterAutoConfiguration.class,
+        org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration.class,
+        org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration.class
+    }
 )
 class PersonControllerTest {
 
@@ -35,6 +40,7 @@ class PersonControllerTest {
     @Autowired ObjectMapper objectMapper;
     @MockBean ManagePersonUseCase personUseCase;
     @MockBean com.example.auth.application.port.output.ApiErrorRepositoryPort apiErrorRepository;
+    @MockBean com.example.auth.application.port.output.TokenPort tokenPort;
 
     private static final Person SAMPLE_PERSON = new Person(
             1L, null,
@@ -53,7 +59,7 @@ class PersonControllerTest {
                 .content(objectMapper.writeValueAsString(
                         new CreatePersonRequest(DocumentType.DNI, "12345678",
                                 "Carlos", "Ramirez", "Torres",
-                                LocalDate.of(1990, 5, 15), Gender.MALE, "987654321"))))
+                                LocalDate.of(1990, 5, 15), Gender.MALE, "987654321", "PE", "150101"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.documentNumber").value("12345678"))
                 .andExpect(jsonPath("$.fullName").value("Ramirez Torres, Carlos"));
@@ -98,7 +104,7 @@ class PersonControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(
                         new UpdatePersonRequest("Carlos", "Ramirez", "Torres",
-                                LocalDate.of(1990, 5, 15), Gender.MALE, "987654321"))))
+                                LocalDate.of(1990, 5, 15), Gender.MALE, "987654321", "PE", "150101"))))
                 .andExpect(status().isOk());
     }
 

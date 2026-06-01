@@ -20,6 +20,9 @@ public class TestConfig {
 
             @Override
             public void sendLoginAlert(String toEmail, String name, String ipAddress, String deviceInfo) {}
+
+            @Override
+            public void sendOAuthAccountLinked(String toEmail, String name, String provider) {}
         };
     }
 }

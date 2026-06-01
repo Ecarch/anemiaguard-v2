@@ -91,7 +91,7 @@ public class AuthController {
 
     private AuthResponse toAuthResponse(AuthTokenPair tokens) {
         return new AuthResponse(tokens.accessToken(), tokens.refreshToken(),
-                tokens.expiresIn(), tokens.tokenType());
+                tokens.accessTokenExpiresIn(), tokens.tokenType());
     }
 
     private UserResponse toUserResponse(User user) {

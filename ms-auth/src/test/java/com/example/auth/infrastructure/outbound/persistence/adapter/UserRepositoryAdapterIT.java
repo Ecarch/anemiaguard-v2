@@ -31,7 +31,7 @@ class UserRepositoryAdapterIT {
     @Autowired UserRoleJpaRepository userRoleJpaRepository;
 
     private User buildUser(String email, String username) {
-        return new User(null, null, email, username, username, null,
+        return new User(null, email, username, username, null,
                 UserStatus.ACTIVE, true, false, Set.of(), null);
     }
 
@@ -102,7 +102,7 @@ class UserRepositoryAdapterIT {
     @Test
     void updateProfile_persistsChanges() {
         User saved = adapter.save(buildUser("update@example.com", "update_user"), null, 0L);
-        User withNewName = new User(saved.id(), null, saved.email(), saved.username(),
+        User withNewName = new User(saved.id(), saved.email(), saved.username(),
                 "Updated Name", "http://avatar.png",
                 UserStatus.ACTIVE, true, false, Set.of(), null);
 

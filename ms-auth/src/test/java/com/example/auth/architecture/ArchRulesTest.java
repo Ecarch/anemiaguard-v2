@@ -40,6 +40,7 @@ class ArchRulesTest {
                     .resideInAnyPackage(
                             "..infrastructure.inbound.rest..",
                             "..application.port.input..",
+                            "..application.port.output..",  // allowed for admin read-only controllers
                             "..domain.model..",
                             "org.springframework..",
                             "jakarta..",

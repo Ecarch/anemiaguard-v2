@@ -26,4 +26,9 @@ public class NoOpEmailAdapter implements EmailPort {
     public void sendLoginAlert(String toEmail, String name, String ipAddress, String deviceInfo) {
         log.info("[EMAIL-NOOP] Login alert to={} ip={}", toEmail, ipAddress);
     }
+
+    @Override
+    public void sendOAuthAccountLinked(String toEmail, String name, String provider) {
+        log.info("[EMAIL-NOOP] OAuth linked to={} provider={}", toEmail, provider);
+    }
 }

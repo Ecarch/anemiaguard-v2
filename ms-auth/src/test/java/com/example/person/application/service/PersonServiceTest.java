@@ -29,14 +29,14 @@ class PersonServiceTest {
     @InjectMocks PersonService personService;
 
     private static final Person SAMPLE = new Person(
-            1L, null, null,
+            1L, null,
             DocumentType.DNI, "12345678",
             "Carlos", "Ramirez", "Torres",
             LocalDate.of(1990, 5, 15), Gender.MALE, "987654321",
             "PE", null, OffsetDateTime.now());
 
     private static final Person PARTIAL = new Person(
-            2L, null, 10L,
+            2L, 10L,
             null, null,
             "Maria", null, null,
             null, null, null, null, null, OffsetDateTime.now());
@@ -135,7 +135,7 @@ class PersonServiceTest {
 
     @Test
     void update_withExistingId_updatesFields() {
-        Person updated = new Person(1L, null, null,
+        Person updated = new Person(1L, null,
                 DocumentType.DNI, "12345678",
                 "Carlos Alberto", "Ramirez", "Torres",
                 LocalDate.of(1990, 5, 15), Gender.MALE, "987654321",
