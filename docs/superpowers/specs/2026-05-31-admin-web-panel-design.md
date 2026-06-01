@@ -29,8 +29,12 @@
 anemiaguard-web/           ← nuevo directorio en el monorepo
 ├── app/
 │   ├── (auth)/
-│   │   └── login/
-│   │       └── page.tsx          ← pantalla de login (pública)
+│   │   ├── login/page.tsx                ← pantalla de login
+│   │   ├── register/page.tsx             ← auto-registro (Opción A)
+│   │   ├── verify-email/page.tsx         ← OTP 6 dígitos
+│   │   ├── forgot-password/page.tsx      ← ingresar email
+│   │   ├── reset-password/page.tsx       ← nueva contraseña (?token=)
+│   │   └── layout.tsx
 │   ├── (dashboard)/
 │   │   ├── layout.tsx            ← Shell: Sidebar + Header (Server Component)
 │   │   ├── page.tsx              ← Dashboard principal  /
@@ -343,6 +347,106 @@ CMD ["node", "server.js"]
 ```
 
 Se añadirá al `docker-compose.yml` como servicio `anemiaguard-web` en el puerto `3001`, accesible vía Nginx en `/`.
+
+---
+
+---
+
+## 11. Flujo de autenticación completo (Opción A — Auto-registro)
+
+### 11.1 Pantallas de auth
+
+| Pantalla | Ruta | Descripción |
+|---|---|---|
+| Login | `/login` | Email + contraseña → JWT httpOnly cookie |
+| Registro | `/register` | Nombre, email, password, rol solicitado |
+| Verificar email | `/verify-email` | 6 inputs OTP con auto-foco y timer 10 min |
+| Restablecer (paso 1) | `/forgot-password` | Ingresa email → recibe link |
+| Restablecer (paso 2) | `/reset-password?token=…` | Nueva contraseña + confirmación + checklist |
+
+### 11.2 Ciclo de vida de cuenta nueva
+
+```
+Usuario se registra (/register)
+  → Estado: PENDING_VERIFICATION
+  → Backend envía OTP al email (6 dígitos, 10 min)
+
+Usuario ingresa OTP (/verify-email)
+  → Estado: PENDING_APPROVAL
+  → ADMIN ve notificación en el panel de Usuarios
+
+ADMIN aprueba desde el panel (tab "Solicitudes")
+  → Estado: ACTIVE
+  → Usuario puede hacer login
+```
+
+### 11.3 Endpoints nuevos requeridos en ms-anemiaguard
+
+Estos endpoints **no existen aún** y deben ser implementados antes del frontend:
+
+| Endpoint | Método | Descripción |
+|---|---|---|
+| `/api/v1/auth/register` | POST | Crea cuenta `{ email, password, fullName, requestedRole }` → PENDING_VERIFICATION |
+| `/api/v1/auth/verify-email` | POST | `{ email, code }` → PENDING_APPROVAL si OTP correcto |
+| `/api/v1/auth/resend-otp` | POST | Reenvía OTP al email (rate limit: 1/min) |
+| `/api/v1/auth/forgot-password` | POST | `{ email }` → envía link de reset |
+| `/api/v1/auth/reset-password` | POST | `{ token, newPassword }` → ACTIVE |
+| `/api/v1/admin/users/pending` | GET | Lista cuentas en PENDING_APPROVAL |
+| `/api/v1/admin/users/{id}/approve` | POST | Aprueba cuenta + asigna rol final |
+| `/api/v1/admin/users/{id}/reject` | POST | Rechaza solicitud + notifica al usuario |
+
+### 11.4 Nuevos estados de usuario en ms-anemiaguard
+
+```
+PENDING_VERIFICATION  ← recién registrado, sin verificar email
+PENDING_APPROVAL      ← email verificado, esperando admin
+ACTIVE                ← cuenta aprobada, puede login
+SUSPENDED             ← bloqueado por admin
+```
+
+El campo `status` existe en `auth.users` pero actualmente solo usa `isActive: boolean`.
+Requiere migración `V002__user_status.sql` en ms-anemiaguard.
+
+### 11.5 Impacto en el panel de Usuarios (ADMIN)
+
+La página `/usuarios` agrega un **tab "Solicitudes"** que muestra cuentas en `PENDING_APPROVAL`:
+- Nombre, email, rol solicitado, fecha de solicitud
+- Botones: **Aprobar** (con posibilidad de cambiar el rol) / **Rechazar**
+- Badge en el sidebar con el conteo de solicitudes pendientes
+
+### 11.6 Diseño visual de las pantallas auth
+
+- **Logo**: cuadrado redondeado con gradiente `#1E3FB6 → #16B8E8` + letra "A"
+- **Card**: blanco, border `#E2E8F0`, radius 12px, sombra sutil
+- **Botón primario**: `#1E3FB6` hover `#16329A`
+- **OTP inputs**: 52×60px, border 2px, font mono 26px, activo con ring azul, lleno con fondo `#EEF3FE`
+- **Medidor de contraseña**: barra de 4px con colores weak/fair/strong/very-strong
+- **Selector de rol**: grid 2×2 con cards de borde, seleccionado con borde `#1E3FB6` y fondo `#EEF3FE`
+- **Stepper**: 3 pasos (datos → verificar → aprobación), dots de 28px
+
+### 11.7 Rutas actualizadas
+
+```
+app/
+  (auth)/
+    login/page.tsx
+    register/page.tsx          ← NUEVO
+    verify-email/page.tsx      ← NUEVO
+    forgot-password/page.tsx   ← NUEVO
+    reset-password/page.tsx    ← NUEVO (recibe ?token= en query)
+    layout.tsx
+```
+
+### 11.8 Prioridad de implementación
+
+El flujo de auth completo requiere **primero** los endpoints del backend.
+Orden recomendado:
+
+1. `V002__user_status.sql` en ms-anemiaguard + campo `status` en `User`
+2. `POST /auth/register` + `POST /auth/verify-email` + OTP storage (Redis o tabla)
+3. `POST /auth/forgot-password` + `POST /auth/reset-password` + SMTP config
+4. `GET /admin/users/pending` + `POST /admin/users/{id}/approve`
+5. **Luego** las 5 pantallas de auth en el frontend
 
 ---
 
