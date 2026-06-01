@@ -49,3 +49,7 @@ logs/
 postgres_data/
 grafana_data/
 loki_data/
+
+anemiaguard-web/.next/
+anemiaguard-web/node_modules/
+anemiaguard-web/.env.local
