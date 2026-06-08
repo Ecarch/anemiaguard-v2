@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/connectivity_service.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -11,6 +12,7 @@ class SyncScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(syncProvider);
+    final isOnline = ref.watch(isOnlineProvider);
 
     ref.listen<SyncState>(syncProvider, (_, next) {
       if (next.syncResult is AsyncData && next.pendingVisits.isEmpty) {
@@ -50,7 +52,7 @@ class SyncScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  _ConnectivityChip(isOnline: state.isOnline),
+                  _ConnectivityChip(isOnline: isOnline),
                   const SizedBox(height: 20),
                   _SummaryCard(count: state.pendingVisits.length),
                   const SizedBox(height: 20),
@@ -70,7 +72,7 @@ class SyncScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
                   ],
                   ElevatedButton.icon(
-                    onPressed: state.isOnline &&
+                    onPressed: isOnline &&
                             state.pendingVisits.isNotEmpty &&
                             state.syncResult is! AsyncLoading
                         ? () => ref.read(syncProvider.notifier).sync()
@@ -94,7 +96,7 @@ class SyncScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(14)),
                     ),
                   ),
-                  if (!state.isOnline) ...[
+                  if (!isOnline) ...[
                     const SizedBox(height: 12),
                     const Center(
                       child: Text(
