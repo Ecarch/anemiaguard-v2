@@ -1,32 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
 
-import 'features/camera/camera_screen.dart';
-
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: _App()));
+  await initializeDateFormatting('es', null);
+  runApp(const ProviderScope(child: AnemiaguardApp()));
 }
 
-class _App extends StatelessWidget {
-  const _App();
+class AnemiaguardApp extends ConsumerWidget {
+  const AnemiaguardApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title:                    'AnemiaguardV2',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    return MaterialApp.router(
+      title:                      'AnemiaguardV2',
       debugShowCheckedModeBanner: false,
-      theme:                    ThemeData.dark(useMaterial3: true),
-      // Punto de entrada temporal para probar la cámara.
-      // TODO: reemplazar con el router completo (GoRouter) cuando se implemente
-      //       el resto de la app.
-      home: CameraScreen(
-        onImageCaptured: (path) {
-          debugPrint('[Cámara] Imagen capturada: $path');
-          // TODO: navegar a PhotoReviewScreen(imagePath: path)
-        },
-        onClose: () => debugPrint('[Cámara] Cerrado'),
-      ),
+      theme:                      AppTheme.light,
+      routerConfig:               router,
     );
   }
 }
