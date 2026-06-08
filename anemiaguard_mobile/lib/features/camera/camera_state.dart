@@ -1,5 +1,5 @@
-/// Estado completo de la pantalla de cámara.
-/// Inmutable — todas las transiciones pasan por copyWith.
+// Estado completo de la pantalla de cámara.
+// Inmutable — todas las transiciones pasan por copyWith.
 
 enum CameraStatus {
   initializing,    // esperando init del controller

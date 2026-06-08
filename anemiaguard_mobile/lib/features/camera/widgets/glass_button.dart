@@ -45,11 +45,11 @@ class GlassButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isActive
-                      ? activeTint.withOpacity(0.20)
+                      ? activeTint.withValues(alpha: 0.20)
                       : CameraTheme.glassBg,
                   border: Border.all(
                     color: isActive
-                        ? activeTint.withOpacity(0.45)
+                        ? activeTint.withValues(alpha: 0.45)
                         : CameraTheme.glassBorder,
                     width: 1.0,
                   ),

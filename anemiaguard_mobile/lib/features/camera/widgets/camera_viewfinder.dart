@@ -121,7 +121,7 @@ class _ViewfinderPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: Alignment.center,
           radius: 0.72,
-          colors: [Colors.transparent, Colors.black.withOpacity(0.58)],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.58)],
           stops:  const [0.45, 1.0],
         ).createShader(rect),
     );
@@ -135,7 +135,7 @@ class _ViewfinderPainter extends CustomPainter {
     const strokeW = 2.5;
     final outer   = ovalRect.inflate(18);
     final paint   = Paint()
-      ..color      = Colors.white.withOpacity(0.82)
+      ..color      = Colors.white.withValues(alpha: 0.82)
       ..style      = PaintingStyle.stroke
       ..strokeWidth = strokeW
       ..strokeCap  = StrokeCap.round;
@@ -163,7 +163,7 @@ class _ViewfinderPainter extends CustomPainter {
       canvas.drawOval(
         ovalRect,
         Paint()
-          ..color      = guideColor.withOpacity((0.12 + 0.08 * breathValue) * (1 - blur / 36))
+          ..color      = guideColor.withValues(alpha: (0.12 + 0.08 * breathValue) * (1 - blur / 36))
           ..style      = PaintingStyle.stroke
           ..strokeWidth = 2.0
           ..maskFilter  = MaskFilter.blur(BlurStyle.normal, blur),
@@ -177,7 +177,7 @@ class _ViewfinderPainter extends CustomPainter {
     canvas.drawOval(
       ovalRect,
       Paint()
-        ..color      = guideColor.withOpacity(0.60 + 0.38 * breathValue)
+        ..color      = guideColor.withValues(alpha: 0.60 + 0.38 * breathValue)
         ..style      = PaintingStyle.stroke
         ..strokeWidth = 1.8,
     );
@@ -199,7 +199,7 @@ class _ViewfinderPainter extends CustomPainter {
         ..shader = LinearGradient(
           colors: [
             Colors.transparent,
-            guideColor.withOpacity(0.90),
+            guideColor.withValues(alpha: 0.90),
             Colors.transparent,
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -215,7 +215,7 @@ class _ViewfinderPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin:  Alignment.topCenter,
           end:    Alignment.bottomCenter,
-          colors: [guideColor.withOpacity(0.09), Colors.transparent],
+          colors: [guideColor.withValues(alpha: 0.09), Colors.transparent],
         ).createShader(Rect.fromLTWH(0, y, 1, 22)),
     );
 
@@ -228,7 +228,7 @@ class _ViewfinderPainter extends CustomPainter {
     final cx = ovalRect.center.dx;
     final cy = ovalRect.center.dy;
     final linePaint = Paint()
-      ..color      = Colors.white.withOpacity(0.28)
+      ..color      = Colors.white.withValues(alpha: 0.28)
       ..strokeWidth = 1.0
       ..strokeCap  = StrokeCap.round;
 
@@ -238,7 +238,7 @@ class _ViewfinderPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(cx, cy),
       2.5,
-      Paint()..color = guideColor.withOpacity(0.72),
+      Paint()..color = guideColor.withValues(alpha: 0.72),
     );
   }
 

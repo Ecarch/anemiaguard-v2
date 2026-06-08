@@ -55,10 +55,10 @@ class _StatusChipState extends State<StatusChip>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color:        Colors.black.withOpacity(0.50),
+          color:        Colors.black.withValues(alpha: 0.50),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: dotColor.withOpacity(0.25),
+            color: dotColor.withValues(alpha: 0.25),
             width: 1.0,
           ),
         ),
@@ -77,7 +77,7 @@ class _StatusChipState extends State<StatusChip>
                     color: dotColor,
                     boxShadow: [
                       BoxShadow(
-                        color:       dotColor.withOpacity(0.65),
+                        color:       dotColor.withValues(alpha: 0.65),
                         blurRadius:  6,
                         spreadRadius: 1,
                       ),

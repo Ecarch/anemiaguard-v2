@@ -41,7 +41,7 @@ class CaptureButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withOpacity(isEnabled ? 0.88 : 0.30),
+                      color: Colors.white.withValues(alpha: isEnabled ? 0.88 : 0.30),
                       width: 3.0,
                     ),
                   ),
@@ -67,7 +67,7 @@ class CaptureButton extends StatelessWidget {
                     boxShadow: isEnabled
                         ? [
                             BoxShadow(
-                              color:       CameraTheme.captureGradientEnd.withOpacity(0.55),
+                              color:       CameraTheme.captureGradientEnd.withValues(alpha: 0.55),
                               blurRadius:  18,
                               spreadRadius: 2,
                             ),

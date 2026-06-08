@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -193,9 +194,9 @@ class _TopBar extends StatelessWidget {
             onTap:         onClose,
             child: const Icon(Icons.close, color: CameraTheme.textPrimary, size: 20),
           ),
-          Expanded(
+          const Expanded(
             child: Column(
-              children: const [
+              children: [
                 Text(
                   'Conjuntiva ocular',
                   textAlign: TextAlign.center,
