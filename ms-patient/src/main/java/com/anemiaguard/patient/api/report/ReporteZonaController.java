@@ -1,7 +1,9 @@
-﻿package com.anemiaguard.patient.api.report;
+package com.anemiaguard.patient.api.report;
 
 import com.anemiaguard.patient.api.report.dto.ReporteZonaRow;
+import com.anemiaguard.patient.api.report.dto.TendenciaMesRow;
 import com.anemiaguard.patient.shared.query.ReporteZonaQuery;
+import com.anemiaguard.patient.shared.query.ReporteTendenciaQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,13 +21,23 @@ import java.util.List;
 public class ReporteZonaController {
 
     private final ReporteZonaQuery reporteZonaQuery;
+    private final ReporteTendenciaQuery reporteTendenciaQuery;
 
     @GetMapping("/zona")
     @PreAuthorize("hasRole('ADMIN') or hasRole('SUPERVISOR')")
     public List<ReporteZonaRow> reportePorZona(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
-            @RequestParam(required = false) String zona) {
-        return reporteZonaQuery.ejecutar(desde, hasta, zona);
+            @RequestParam(required = false) String comunidad) {
+        return reporteZonaQuery.ejecutar(desde, hasta, comunidad);
+    }
+
+    @GetMapping("/tendencia")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('SUPERVISOR') or hasRole('MEDICO')")
+    public List<TendenciaMesRow> tendenciaMensual(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            @RequestParam(required = false) String comunidad) {
+        return reporteTendenciaQuery.ejecutar(desde, hasta, comunidad);
     }
 }

@@ -1,12 +1,22 @@
+﻿FROM maven:3.9.6-eclipse-temurin-21 AS builder
+WORKDIR /build
+COPY pom.xml .
+RUN mvn dependency:go-offline -q
+COPY src/ src/
+RUN find src -name "*.java" -exec sed -i '1s/^\xEF\xBB\xBF//' {} +
+RUN mvn clean package -Dmaven.test.skip=true -q
+
 FROM eclipse-temurin:21-jre-alpine AS runtime
 
 WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-COPY target/ms-patient-*.jar app.jar
+COPY --from=builder /build/target/ms-patient-*.jar app.jar
 
-RUN chown appuser:appgroup app.jar
+RUN chown appuser:appgroup app.jar && \
+    mkdir -p /app/uploads/conjuntiva && \
+    chown -R appuser:appgroup /app/uploads
 
 USER appuser
 

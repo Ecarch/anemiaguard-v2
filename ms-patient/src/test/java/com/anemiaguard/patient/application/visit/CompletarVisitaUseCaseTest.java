@@ -14,6 +14,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import jakarta.persistence.OptimisticLockException;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -74,5 +76,19 @@ class CompletarVisitaUseCaseTest {
                 new CompletarVisitaRequest(new BigDecimal("10.0"), new BigDecimal("80.0"), null)))
                 .isInstanceOf(DomainException.class)
                 .hasMessageContaining("PENDIENTE");
+    }
+
+    @Test
+    void execute_concurrentUpdate_optimisticLockPropagates() {
+        var visitId = UUID.randomUUID();
+        var visit = Visit.builder().id(visitId).childId(UUID.randomUUID())
+                .promotorId(UUID.randomUUID()).visitDate(LocalDate.now())
+                .status(VisitStatus.PENDIENTE).build();
+        when(visitRepo.findById(visitId)).thenReturn(Optional.of(visit));
+        when(visitRepo.save(any())).thenThrow(new OptimisticLockException("Concurrent update detected"));
+
+        assertThatThrownBy(() -> useCase.execute(visitId,
+                new CompletarVisitaRequest(new BigDecimal("11.0"), new BigDecimal("82.0"), null)))
+                .isInstanceOf(OptimisticLockException.class);
     }
 }

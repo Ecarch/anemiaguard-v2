@@ -1,4 +1,4 @@
-﻿package com.anemiaguard.patient.api.visit.dto;
+package com.anemiaguard.patient.api.visit.dto;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -18,6 +18,8 @@ public record ResultadoIaDTO(
         BigDecimal pallorScore,
         String pallorLevel,
         BigDecimal confidenceScore,
+        String confiabilidadNivel,   // "alta" | "media" | "baja" — derivado de confidenceScore
+        Boolean sugerirRecaptura,    // true cuando confiabilidadNivel = "baja"
         String modelVersion,
         OffsetDateTime assessedAt,
 

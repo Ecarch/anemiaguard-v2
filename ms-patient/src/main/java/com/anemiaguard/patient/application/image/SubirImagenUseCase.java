@@ -1,4 +1,4 @@
-﻿package com.anemiaguard.patient.application.image;
+package com.anemiaguard.patient.application.image;
 
 import com.anemiaguard.patient.application.port.IaService;
 import com.anemiaguard.patient.application.port.ImageStorage;
@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -22,13 +23,11 @@ public class SubirImagenUseCase {
     private final IaService iaService;
     private final ImageStorage imageStorage;
 
-    public ConjunctivaImage execute(UUID visitId, byte[] imageBytes, String originalFilename) {
+    public SubirImagenResult execute(UUID visitId, byte[] imageBytes, String originalFilename) {
         String filenameHash = HashUtils.sha256Hex(imageBytes);
 
-        // Store to disk (or S3 — swappable via ImageStorage port)
         String storagePath = imageStorage.store(imageBytes, filenameHash);
 
-        // Sync validation by Python IA
         ImagenValidacionResult validacion = iaService.validarImagen(visitId, storagePath);
 
         ConjunctivaImage image = ConjunctivaImage.builder()
@@ -40,6 +39,12 @@ public class SubirImagenUseCase {
                 .isValid(validacion.pendiente() ? null : validacion.valid())
                 .build();
 
-        return imageRepo.save(image);
+        imageRepo.save(image);
+
+        List<String> failedReasons = validacion.pendiente()
+                ? List.of()
+                : validacion.failedReasons();
+
+        return new SubirImagenResult(image, failedReasons);
     }
 }

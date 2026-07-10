@@ -51,6 +51,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void setAuthentication(String token) {
         try {
             DecodedJWT jwt = verifier.verify(token);
+            if ("refresh".equals(jwt.getClaim("type").asString())) {
+                log.debug("Refresh token cannot be used for API authentication");
+                return;
+            }
             List<String> roles = jwt.getClaim("roles").asList(String.class);
             List<SimpleGrantedAuthority> authorities = roles == null ? List.of() :
                     roles.stream()

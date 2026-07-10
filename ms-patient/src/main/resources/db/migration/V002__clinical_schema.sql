@@ -3,8 +3,8 @@
 -- All tables live in the clinical schema (java_app owns this schema).
 
 CREATE TABLE clinical.children (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  codigo_nino   VARCHAR(36) UNIQUE DEFAULT uuid_generate_v4()::text,
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  codigo_nino   VARCHAR(36) UNIQUE DEFAULT gen_random_uuid()::text,
   first_name    VARCHAR(100) NOT NULL,
   last_name     VARCHAR(100) NOT NULL,
   birth_date    DATE NOT NULL CHECK (
@@ -20,7 +20,7 @@ CREATE TABLE clinical.children (
 );
 
 CREATE TABLE clinical.guardians (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   child_id        UUID NOT NULL REFERENCES clinical.children(id) ON DELETE CASCADE,
   full_name       VARCHAR(200) NOT NULL,
   relationship    VARCHAR(50) CHECK(relationship IN ('madre','padre','abuela','abuelo','tio','otro')),
@@ -29,7 +29,7 @@ CREATE TABLE clinical.guardians (
 );
 
 CREATE TABLE clinical.household_data (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   child_id        UUID UNIQUE NOT NULL REFERENCES clinical.children(id),
   has_safe_water  BOOLEAN,
   has_sanitation  BOOLEAN,
@@ -39,7 +39,7 @@ CREATE TABLE clinical.household_data (
 );
 
 CREATE TABLE clinical.visits (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   child_id    UUID NOT NULL REFERENCES clinical.children(id),
   promotor_id UUID NOT NULL REFERENCES auth.users(id),
   visit_date  DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -53,7 +53,7 @@ CREATE TABLE clinical.visits (
 );
 
 CREATE TABLE clinical.nutritional_data (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   visit_id              UUID UNIQUE NOT NULL REFERENCES clinical.visits(id),
   iron_supplementation  BOOLEAN,
   last_supplement_date  DATE,

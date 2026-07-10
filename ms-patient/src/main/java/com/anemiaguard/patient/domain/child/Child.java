@@ -1,4 +1,4 @@
-﻿package com.anemiaguard.patient.domain.child;
+package com.anemiaguard.patient.domain.child;
 
 import com.anemiaguard.patient.api.child.dto.EmpadronamientoRequest;
 import jakarta.persistence.*;
@@ -36,11 +36,18 @@ public class Child {
     @Column(nullable = false, length = 1)
     private Sex sex;
 
-    @Column(length = 100)
-    private String district;
+    // V005: reemplaza district + zone
+    @Column(name = "ubigeo_codigo", length = 6)
+    private String ubigeoCodigo;
 
-    @Column(length = 100)
-    private String zone;
+    @Column(name = "comunidad", length = 150)
+    private String comunidad;
+
+    @Column(name = "address", columnDefinition = "text")
+    private String address;
+
+    @Column(name = "dni_nino", length = 8)
+    private String dniNino;
 
     @Column(name = "promotor_id", columnDefinition = "uuid")
     private UUID promotorId;
@@ -51,6 +58,9 @@ public class Child {
     @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
+
     @PrePersist
     void onCreate() {
         createdAt = OffsetDateTime.now();
@@ -59,14 +69,21 @@ public class Child {
         }
     }
 
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = OffsetDateTime.now();
+    }
+
     public static Child empadronar(EmpadronamientoRequest req, UUID promotorId) {
         return Child.builder()
                 .firstName(req.firstName())
                 .lastName(req.lastName())
                 .birthDate(req.birthDate())
                 .sex(req.sex())
-                .district(req.district())
-                .zone(req.zone())
+                .ubigeoCodigo(req.ubigeoCodigo())
+                .comunidad(req.comunidad())
+                .address(req.address())
+                .dniNino(req.dniNino())
                 .promotorId(promotorId)
                 .consentGiven(req.consentGiven())
                 .build();

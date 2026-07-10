@@ -1,10 +1,11 @@
-﻿package com.anemiaguard.patient.domain.child;
+package com.anemiaguard.patient.domain.child;
 
 import com.anemiaguard.patient.api.child.dto.GuardianDTO;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -33,6 +34,28 @@ public class Guardian {
     @Column(name = "education_level", length = 50)
     private String educationLevel;
 
+    // V005: nuevos campos
+    @Column(length = 8)
+    private String dni;
+
+    @Column(length = 150)
+    private String email;
+
+    @Column(name = "is_primary", nullable = false)
+    private boolean isPrimary = false;
+
+    @Column(name = "created_at", updatable = false)
+    private OffsetDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
+
+    @PrePersist
+    void onCreate() { createdAt = OffsetDateTime.now(); }
+
+    @PreUpdate
+    void onUpdate() { updatedAt = OffsetDateTime.now(); }
+
     public static Guardian from(UUID childId, GuardianDTO dto) {
         return Guardian.builder()
                 .childId(childId)
@@ -40,6 +63,9 @@ public class Guardian {
                 .relationship(dto.relationship())
                 .phone(dto.phone())
                 .educationLevel(dto.educationLevel())
+                .dni(dto.dni())
+                .email(dto.email())
+                .isPrimary(dto.isPrimary())
                 .build();
     }
 }

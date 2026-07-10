@@ -1,4 +1,4 @@
-﻿package com.anemiaguard.patient.application.child;
+package com.anemiaguard.patient.application.child;
 
 import com.anemiaguard.patient.api.child.dto.ChildDTO;
 import com.anemiaguard.patient.domain.child.Child;
@@ -23,11 +23,11 @@ public class BuscarNinosUseCase {
     private final ChildRepository childRepo;
     private final ChildMapper mapper;
 
-    public Page<ChildDTO> execute(String name, String zone, String district,
+    public Page<ChildDTO> execute(String query, String comunidad,
                                    Pageable pageable, Authentication auth) {
         UUID promotorId = isPromotor(auth) ? UUID.fromString(auth.getName()) : null;
 
-        Specification<Child> spec = ChildSpecs.search(name, zone, promotorId);
+        Specification<Child> spec = ChildSpecs.search(query, comunidad, promotorId);
         return childRepo.findAll(spec, pageable).map(mapper::toDTO);
     }
 

@@ -1,4 +1,4 @@
-﻿package com.anemiaguard.patient.api.child.dto;
+package com.anemiaguard.patient.api.child.dto;
 
 import com.anemiaguard.patient.domain.child.Sex;
 
@@ -13,8 +13,11 @@ public record ChildDTO(
         String lastName,
         LocalDate birthDate,
         Sex sex,
-        String zone,
-        String district,
+        String ubigeoCodigo,
+        String comunidad,
+        String address,
+        String dniNino,
         boolean consentGiven,
-        OffsetDateTime createdAt
+        OffsetDateTime createdAt,
+        OffsetDateTime updatedAt
 ) {}

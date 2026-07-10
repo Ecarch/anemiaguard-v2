@@ -1,4 +1,4 @@
-﻿package com.anemiaguard.patient.api.visit.dto;
+package com.anemiaguard.patient.api.visit.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,6 +14,9 @@ public record VisitResponse(
         BigDecimal weightKg,
         BigDecimal heightCm,
         String notes,
+        BigDecimal hemoglobinGdl,
+        Integer altitudeMasl,
+        BigDecimal correctedHbGdl,
         boolean isSynced,
         OffsetDateTime createdAt
 ) {}

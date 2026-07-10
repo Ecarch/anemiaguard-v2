@@ -5,7 +5,7 @@
 -- Sprint 1+: Python manages ia schema via Alembic; this migration becomes read-only.
 
 CREATE TABLE ia.conjunctiva_images (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   visit_id              UUID NOT NULL REFERENCES clinical.visits(id),
   filename_hash         VARCHAR(64) UNIQUE NOT NULL,
   storage_path          TEXT NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE ia.conjunctiva_images (
 );
 
 CREATE TABLE ia.vision_assessments (
-  id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   visit_id         UUID UNIQUE NOT NULL REFERENCES clinical.visits(id),
   image_id         UUID NOT NULL REFERENCES ia.conjunctiva_images(id),
   pallor_score     DECIMAL(4,3),
@@ -27,7 +27,7 @@ CREATE TABLE ia.vision_assessments (
 );
 
 CREATE TABLE ia.risk_classifications (
-  id                   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   visit_id             UUID UNIQUE NOT NULL REFERENCES clinical.visits(id),
   risk_level           VARCHAR(20) NOT NULL CHECK(risk_level IN ('bajo','moderado','alto')),
   determinant_factors  JSONB NOT NULL DEFAULT '[]',
@@ -39,7 +39,7 @@ CREATE TABLE ia.risk_classifications (
 );
 
 CREATE TABLE ia.referrals (
-  id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   visit_id          UUID NOT NULL REFERENCES clinical.visits(id),
   classification_id UUID REFERENCES ia.risk_classifications(id),
   referred_by_id    UUID NOT NULL REFERENCES auth.users(id),
