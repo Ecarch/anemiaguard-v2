@@ -32,6 +32,8 @@ services:
         -c shared_buffers=256MB
         -c max_connections=200
         -c log_statement=none
+    networks:
+      - default
 
   # ─── Cache / Rate-limit store ────────────────────────────────────────────────
   redis:
@@ -49,6 +51,8 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+    networks:
+      - default
 
   # ─── Auth & Users microservice ───────────────────────────────────────────────
   ms-anemiaguard:
@@ -76,6 +80,8 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
+    networks:
+      - default
 
   # ─── Clinical data microservice ──────────────────────────────────────────────
   ms-patient:
@@ -96,6 +102,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASS: ${REDIS_PASS:-redis_secret}
+      STORAGE_PATH: /app/uploads/conjuntiva
+    volumes:
+      - uploads_data:/app/uploads/conjuntiva
     ports:
       - "8081:8081"
     depends_on:
@@ -111,6 +120,8 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
+    networks:
+      - default
 
   # ─── IA inference microservice ───────────────────────────────────────────────
   ia-api:
@@ -132,6 +143,8 @@ services:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      ms-anemiaguard:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/ia/health')\""]
@@ -161,6 +174,8 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+    networks:
+      - default
 
   # ─── Observability: metrics ──────────────────────────────────────────────────
   prometheus:
@@ -174,6 +189,8 @@ services:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
       - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+    networks:
+      - default
 
   # ─── Observability: logs ─────────────────────────────────────────────────────
   loki:
@@ -185,17 +202,23 @@ services:
       - ./infra/loki/local-config.yaml:/etc/loki/local-config.yaml:ro
       - loki_data:/loki
     command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - default
 
-  promtail:
-    image: grafana/promtail:3.0.0
-    container_name: anemiaguard-promtail
-    volumes:
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./infra/promtail/config.yml:/etc/promtail/config.yml:ro
-    command: -config.file=/etc/promtail/config.yml
-    depends_on:
-      - loki
+  # promtail: DISABLED on Windows — /var/lib/docker/containers and /var/run/docker.sock
+  #   are Linux paths that don't map correctly under Docker Desktop on Windows.
+  #   Re-enable on Linux/macOS hosts by uncommenting the block below.
+  #
+  # promtail:
+  #   image: grafana/promtail:3.0.0
+  #   container_name: anemiaguard-promtail
+  #   volumes:
+  #     - /var/lib/docker/containers:/var/lib/docker/containers:ro
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - ./infra/promtail/config.yml:/etc/promtail/config.yml:ro
+  #   command: -config.file=/etc/promtail/config.yml
+  #   depends_on:
+  #     - loki
 
   # ─── Observability: dashboards ───────────────────────────────────────────────
   grafana:
@@ -211,6 +234,8 @@ services:
     depends_on:
       - prometheus
       - loki
+    networks:
+      - default
 
   # ─── Dev tools (only in dev profile) ─────────────────────────────────────────
   pgadmin:
@@ -225,6 +250,8 @@ services:
       - postgres
     profiles:
       - dev
+    networks:
+      - default
 
 volumes:
   postgres_data:
