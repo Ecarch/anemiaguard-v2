@@ -94,6 +94,30 @@ class LoginUseCaseTest {
     }
 
     @Test
+    void login_withUppercaseEmail_normalizesAndSucceeds() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(activeUser));
+        when(passwordEncoder.matches("password", "$2a$12$hashed")).thenReturn(true);
+        when(jwtTokenProvider.generateAccessToken(any(), any())).thenReturn("access-token");
+        when(jwtTokenProvider.generateRefreshToken(any())).thenReturn("refresh-token");
+
+        AuthResponse response = loginUseCase.login(new LoginRequest("TEST@EXAMPLE.COM", "password"));
+
+        assertThat(response.accessToken()).isEqualTo("access-token");
+    }
+
+    @Test
+    void login_withTrailingWhitespaceEmail_normalizesAndSucceeds() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(activeUser));
+        when(passwordEncoder.matches("password", "$2a$12$hashed")).thenReturn(true);
+        when(jwtTokenProvider.generateAccessToken(any(), any())).thenReturn("access-token");
+        when(jwtTokenProvider.generateRefreshToken(any())).thenReturn("refresh-token");
+
+        AuthResponse response = loginUseCase.login(new LoginRequest("  test@example.com  ", "password"));
+
+        assertThat(response.accessToken()).isEqualTo("access-token");
+    }
+
+    @Test
     void logout_withValidToken_blacklistsJti() {
         com.auth0.jwt.interfaces.DecodedJWT decoded = mock(com.auth0.jwt.interfaces.DecodedJWT.class);
         when(decoded.getId()).thenReturn(UUID.randomUUID().toString());

@@ -41,6 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             extractBearerToken(request)
                     .flatMap(jwtTokenProvider::verify)
+                    .filter(jwt -> !"refresh".equals(jwt.getClaim("type").asString()))
                     .filter(jwt -> !tokenBlacklistRepository.existsByTokenJti(jwt.getId()))
                     .ifPresent(this::setAuthentication);
 
