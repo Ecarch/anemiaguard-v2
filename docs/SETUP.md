@@ -138,12 +138,13 @@ El seed incluye: usuarios de prueba por rol, niños registrados, visitas y resul
 
 ### Usuarios de prueba incluidos en el seed
 
-| Email | Password | Rol |
-|-------|----------|-----|
-| `admin@test.local` | `Admin1234!` | ADMIN |
-| `supervisor@test.local` | `Admin1234!` | SUPERVISOR |
-| `medico@test.local` | `Admin1234!` | MEDICO |
-| `promotor@test.local` | `Admin1234!` | PROMOTOR |
+| Email | Password | Rol | Nombre completo |
+|-------|----------|-----|-----------------|
+| `superadmin@test.ag` | `SuperAdmin2024!` | SUPER_ADMIN + ADMIN | Carlos Admin Torres |
+| `supervisor@test.ag` | `Admin2024!` | SUPERVISOR | Rosa Condori Apaza |
+| `medico@test.ag` | `Medico2024!` | MEDICO | Dr. Juan Ccopa Mamani |
+| `promotor@test.ag` | `Promotor2024!` | PROMOTOR | María Quispe Huanca |
+| `promotor2@test.ag` | `Promotor2024!` | PROMOTOR (zona Norte) | Pedro Flores Condori |
 
 ---
 
@@ -175,7 +176,7 @@ Todos deben responder con `"status":"UP"` o `"status":"OK"`.
 ```powershell
 curl -X POST http://localhost:9090/api/v1/auth/login `
   -H "Content-Type: application/json" `
-  -d '{"email":"admin@test.local","password":"Admin1234!"}'
+  -d '{"email":"superadmin@test.ag","password":"SuperAdmin2024!"}'
 ```
 
 Debe devolver un JSON con `accessToken`.
